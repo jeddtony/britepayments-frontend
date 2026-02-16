@@ -77,65 +77,86 @@ export function ChatInterface() {
     handleSendMessage(question);
   };
 
+  const isStartScreen = messages.length <= 1 && !isLoading;
+
   return (
     <div className="flex flex-col h-screen bg-background">
-      {/* Header */}
-      <header className="flex items-center gap-3 px-6 py-4 bg-card border-b border-border">
-        <div className="w-10 h-10 rounded-full bg-primary/10 flex items-center justify-center">
-          <CreditCard className="w-5 h-5 text-primary" />
+      {/* Minimal header */}
+      <header className="flex-shrink-0 flex items-center justify-center gap-2 py-3 border-b border-border/50">
+        <div className="w-8 h-8 rounded-full bg-primary/10 flex items-center justify-center">
+          <CreditCard className="w-4 h-4 text-primary" />
         </div>
-        <div>
-          <h1 className="font-semibold text-foreground">{t.title}</h1>
-          <p className="text-xs text-muted-foreground">{t.subtitle}</p>
-        </div>
-        <div className="ml-auto">
-          <Zap className="w-5 h-5 text-primary" />
-        </div>
+        <span className="font-semibold text-foreground text-sm">{t.title}</span>
+        <Zap className="w-4 h-4 text-primary/70" />
       </header>
 
-      {/* Messages */}
-      <div className="flex-1 overflow-y-auto px-4 py-6 space-y-4">
-        {messages.map((message) => (
-          <ChatMessage
-            key={message.id}
-            role={message.role}
-            content={message.content}
-            websiteUrls={message.websiteUrls}
-            enableTyping={message.role === 'assistant' && message.id !== 'welcome'}
-          />
-        ))}
-        {isLoading && (
-          <ChatMessage 
-            role="assistant" 
-            content="" 
-            isLoading 
-            loadingMessages={t.loadingMessages}
-          />
-        )}
-        
-        {/* Suggested questions - show only when no user messages yet */}
-        {messages.length === 1 && !isLoading && (
-          <div className="pt-4 space-y-2">
-            <p className="text-xs text-muted-foreground text-center">{t.popularQuestions}</p>
-            <div className="flex flex-wrap gap-2 justify-center">
-              {t.suggestedQuestions.map((question) => (
-                <button
-                  key={question}
-                  onClick={() => handleSuggestedQuestion(question)}
-                  className="px-4 py-2 text-sm bg-accent hover:bg-accent/80 text-accent-foreground rounded-full transition-colors"
-                >
-                  {question}
-                </button>
-              ))}
+      {/* Centered content column */}
+      <div className="flex-1 flex flex-col min-h-0 w-full max-w-3xl mx-auto px-4 sm:px-6">
+        {isStartScreen ? (
+          /* Claude-style: welcome + centered input + suggested questions */
+          <div className="flex-1 flex flex-col items-center justify-center py-8 gap-8">
+            <div className="w-full max-w-2xl space-y-2 text-center">
+              <p className="text-base text-muted-foreground leading-relaxed">
+                {messages[0]?.content}
+              </p>
+            </div>
+            <div className="w-full max-w-2xl">
+              <ChatInput
+                onSend={handleSendMessage}
+                isLoading={isLoading}
+                placeholder={t.inputPlaceholder}
+                centered
+              />
+            </div>
+            <div className="w-full max-w-2xl space-y-3 pt-2">
+              <p className="text-xs text-muted-foreground text-center">{t.popularQuestions}</p>
+              <div className="flex flex-wrap gap-2 justify-center">
+                {t.suggestedQuestions.map((question) => (
+                  <button
+                    key={question}
+                    onClick={() => handleSuggestedQuestion(question)}
+                    type="button"
+                    className="px-4 py-2.5 text-sm bg-muted/80 hover:bg-muted text-foreground rounded-xl transition-colors border border-border/50"
+                  >
+                    {question}
+                  </button>
+                ))}
+              </div>
             </div>
           </div>
+        ) : (
+          /* Conversation: scrollable messages + input at bottom */
+          <>
+            <div className="flex-1 overflow-y-auto py-6 space-y-6">
+              {messages.map((message) => (
+                <ChatMessage
+                  key={message.id}
+                  role={message.role}
+                  content={message.content}
+                  websiteUrls={message.websiteUrls}
+                  enableTyping={message.role === 'assistant' && message.id !== 'welcome'}
+                />
+              ))}
+              {isLoading && (
+                <ChatMessage
+                  role="assistant"
+                  content=""
+                  isLoading
+                  loadingMessages={t.loadingMessages}
+                />
+              )}
+              <div ref={messagesEndRef} />
+            </div>
+            <div className="flex-shrink-0 py-4">
+              <ChatInput
+                onSend={handleSendMessage}
+                isLoading={isLoading}
+                placeholder={t.inputPlaceholder}
+              />
+            </div>
+          </>
         )}
-        
-        <div ref={messagesEndRef} />
       </div>
-
-      {/* Input */}
-      <ChatInput onSend={handleSendMessage} isLoading={isLoading} placeholder={t.inputPlaceholder} />
     </div>
   );
 }

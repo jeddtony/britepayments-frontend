@@ -10,11 +10,25 @@ import { useTypewriter } from '@/hooks/use-typewriter';
  * Normalize API content so markdown renders correctly:
  * - Strip <code> and </code> that wrap fenced code blocks (```...```)
  *   so the parser sees raw markdown and renders our code-block UI.
+ * - Convert any remaining <code>...</code> to markdown so they get code styling
+ *   (inline backticks or fenced block if content has newlines).
  */
 function normalizeMarkdownContent(content: string): string {
-  return content
-    .replaceAll(/<code>\s*\n\s*(?=```)/g, '')
-    .replaceAll(/```\s*\n\s*<\/code>/g, '```');
+  let out = content
+    .replace(/<code>\s*\n\s*(?=```)/g, '')
+    .replace(/```\s*\n\s*<\/code>/g, '```');
+
+  // Convert remaining <code>...</code> to markdown for code styling
+  out = out.replace(/<code>([\s\S]*?)<\/code>/g, (_match, inner: string) => {
+    const trimmed = inner.trim();
+    if (trimmed.includes('\n')) {
+      return '```\n' + trimmed + '\n```';
+    }
+    const escaped = trimmed.replace(/\\/g, '\\\\').replace(/`/g, '\\`');
+    return '`' + escaped + '`';
+  });
+
+  return out;
 }
 
 function CopyButton({ text }: Readonly<{ text: string }>) {
@@ -108,7 +122,7 @@ export function ChatMessage({ role, content, isLoading, websiteUrls, loadingMess
   const shouldType = !isUser && !isLoading && enableTyping && content.length > 0;
   const { displayedText, isTyping } = useTypewriter({
     text: content,
-    speed: 20,
+    speed: 5,
     autoStart: shouldType,
   });
   
