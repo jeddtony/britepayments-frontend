@@ -122,7 +122,7 @@ export function ChatMessage({ role, content, isLoading, websiteUrls, loadingMess
   const shouldType = !isUser && !isLoading && enableTyping && content.length > 0;
   const { displayedText, isTyping } = useTypewriter({
     text: content,
-    speed: 5,
+    speed: 1,
     autoStart: shouldType,
   });
   

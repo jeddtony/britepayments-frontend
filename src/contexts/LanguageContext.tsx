@@ -18,8 +18,8 @@ const translations: Translations = {
   subtitle: 'API integration assistant',
   popularQuestions: 'Popular questions',
   suggestedQuestions: [
-    'How do I create a payment session?',
-    'What is the difference between embedded and redirect integration?',
+    'How do I integrate Brite Play?',
+    'How do I integrate Instant Payments?',
     'How do I handle transaction callbacks?',
   ],
   inputPlaceholder: 'Ask about BritePayments API integration...',
